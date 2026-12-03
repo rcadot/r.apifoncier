@@ -1,82 +1,47 @@
 ---
-title: "Fichiers Fonciers"
+title: "Fichiers fonciers"
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,eval = T,
-  comment = "#>"
-)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
-# Présentation
+Les Fichiers fonciers sont produits par le Cerema à partir des fichiers fiscaux MAJIC de la
+DGFiP. L'accès est restreint : un jeton est nécessaire (voir l'article [DV3F](DV3F.html)
+pour sa configuration). Le code de cet article n'est pas exécuté lors de la construction du
+site.
 
-`apifoncier` permet d’interroger les **parcelles, tup, locaux, propriétaires issues des Fichiers fonciers**, base de données enrichie par le Cerema. Plus de détails sur [Fichiers fonciers](https://datafoncier.cerema.fr/fichiers-fonciers)
+## Fonctions
 
-Les données proposées sont disponibles sous forme de dataframe ou sf, accessible soit via le code insee de la commune, du département ou une emprise geographique.
+| Objet | Liste | Avec géométries | Détail |
+|---|---|---|---|
+| Parcelles | `ff.parcelles()` | `ff.geoparcelles()` | `ff.parcelle(idpar)` |
+| Unités foncières (TUP) | `ff.tups()` | `ff.geotups()` | `ff.tup(idtup)` |
+| Locaux | `ff.locaux()` | | `ff.local(idlocal)` |
+| Droits de propriété | `ff.proprios()` | | `ff.proprio(idprodroit)` |
 
-> *L’accès aux données DV3F nécessite d’appartenir à une structure publique bénéficiaire et d’avoir prélablement obtenu un jeton API. Rendez-vous sur [ConsultDF](https://consultdf.cerema.fr/consultdf/services/apidf) pour plus d’informations.*
+Les parcelles et les TUP se demandent par commune, emprise (0,02° de côté au plus par
+requête, découpage automatique au-delà) ou point. Les locaux et les droits de propriété ne
+se demandent que par commune (`code_insee`).
 
-# Configuration du package
+```{r}
+library(apifoncier)
 
-L'ensemble des requêtes nécessitent un *token* qui se configure de la manière suivante :
+# Parcelles d'une commune appartenant à des personnes morales publiques
+ff.parcelles(code_insee = "59646", catpro3 = c("P", "F2"))
 
-```r
-configure(TOKEN="mon_token")
+# Parcelles bâties avec leurs contours, sur une emprise
+ff.geoparcelles(in_bbox = c(3, 50, 3.01, 50.01), nlocal_min = 1)
+
+# Unités foncières de type UF
+ff.tups(code_insee = "59646", typetup = "UF")
+
+# Maisons et appartements, logements sociaux repérés
+ff.locaux(code_insee = "59646", dteloc = c(1, 2), loghlls = "OUI")
+
+# Droits de propriété des personnes morales
+ff.proprios(code_insee = "59646", gtoper = 2)
 ```
 
-
-# Description des fonctions
-
-## Parcelles
-
-### ff.parcelles()
-
-Retourne les parcelles issues des Fichiers Fonciers pour le périmètre demandée sous forme d’un dataframe
-
-### ff.geoparcelles()
-
-Retourne les parcelles issues des Fichiers Fonciers pour le périmètre demandée sous forme d’un sf
-
-### ff.parcelle()
-
-Renvoie la parcelle correspondant à l’identifiant idpar
-
-## TUP
-
-### ff.tups()
-
-Retourne les tup issues des Fichiers Fonciers pour le périmètre demandée sous forme d’un dataframe
-
-### ff.geotups()
-
-Retourne les tup issues des Fichiers Fonciers pour le périmètre demandée sous forme d’un sf
-
-### ff.tup()
-
-Renvoie la tup correspondant à l’identifiant idtup
-
-## Locaux
-
-
-### ff.locaux()
-
-Retourne les locaux issues des Fichiers Fonciers pour le périmètre demandée sous forme d’un dataframe
-
-
-### ff.local()
-
-Renvoie le local correspondant à l’identifiant idlocal
-
-
-## Propriétaires
-
-### ff.proprios()
-
-Retourne les propriétaires issues des Fichiers Fonciers pour le périmètre demandée sous forme d’un dataframe
-
-### ff.proprio()
-
-Renvoie le propriétaire correspondant à l’identifiant idprodroit
-
-_Retrouvez l'ensemble des fonctions disponibles directement dans [l'onglet référence](https://rcadot.github.io/r.apifoncier/reference/index.html#fichiers-fonciers)._
+La signification des variables (`catpro3`, `dteloc`, `ccodro`, `typetup`...) est documentée
+sur [doc-datafoncier.cerema.fr](https://doc-datafoncier.cerema.fr/ff/doc_fftp/).

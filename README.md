@@ -1,107 +1,84 @@
+# apifoncier
 
-<!-- README.md is generated from README.Rmd. Please edit that file -->
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/rcadot/r.apifoncier/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/rcadot/r.apifoncier/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
 
-   
+`apifoncier` interroge depuis R l'[API Données foncières](https://apidf.cerema.dev/) du
+Cerema : Fichiers fonciers, DV3F, DVF+ open data, Cartofriches, consommation d'espaces
+naturels, agricoles et forestiers et indicateurs de marché immobilier. Les résultats sont
+renvoyés sous forme de `tibble` ou d'objets `sf`.
 
-`apifoncier` est un package `R` qui propose une boîte à outils pour
-interagir plus facilement avec [l’API Données foncières du
-Cerema](https://apidf-preprod.cerema.fr/).
+Les pages d'un résultat, les lots de codes et les tuiles d'une emprise sont téléchargés en
+parallèle : les 66 969 mutations DVF+ de Lille arrivent en 51 secondes, contre environ cinq
+minutes en lecture page à page. Les erreurs transitoires sont retentées et un cache disque
+peut être activé.
 
-Il permet d’interroger facilement les différentes bases de données
-foncières produites par le Cerema et la DGALN directement via `R`
+> Les Fichiers fonciers et DV3F sont à accès restreint : ils nécessitent un jeton, délivré
+> aux structures bénéficiaires sur [ConsultDF](https://consultdf.cerema.fr/consultdf/services/apidf).
 
-> *Certains flux de l’API sont à accès restreint et nécessitent
-> d’appartenir à une structure publique bénéficiaire des données
-> foncières. Rendez-vous sur
-> [ConsultDF](https://consultdf.cerema.fr/consultdf/services/apidf) pour
-> obtenir un jeton d’accès.*
-
-# Installation
-
-Vous pouvez installer `apifoncier` depuis [GitHub](https://github.com/)
-avec le code suivant :
+## Installation
 
 ``` r
-# install.packages("devtools") # à décommenter si vous n'avez pas {devtools} d'installé
-devtools::install_github("rcadot/r.apifoncier")
+# install.packages("pak")
+pak::pak("rcadot/r.apifoncier")
 ```
 
-# Usage
-
-## Accès ouvert
-
-Pour démarrer, il suffit de charger le package et de récupérer les
-données dans un dataframe ou un sf via la fonction adéquate :
+## Accès libre
 
 ``` r
-## Récupérer des données de consommation d'espace sur une commune
 library(apifoncier)
 
-df <- conso_enaf.communes(code_insee='59350')
-```
+# Consommation d'espaces NAF (m²) : naf_arti est le total, conso_* son détail
+conso <- conso_enaf.communes(code_insee = c("59350", "62041"), annee_min = 2011)
 
-``` r
-## Récupérer des données de prix sur une commune
-df <- prix.communes(code_insee='59350')
-```
+# Prix et volumes de ventes (DV3F)
+prix <- marche.prix_volume("communes", code = c("59350", "59646"), periode = "triennal")
 
-``` r
-## Récupérer des transactions issues de DVF+ sur une commune
-df <- dvf.mutations(code_insee='59350')
+# Mutations DVF+ d'une commune, puis avec géométries sur une emprise
+mutations <- dvf.mutations(code_insee = "59350", anneemut_min = 2020)
+geomutations <- dvf.geomutations(in_bbox = c(3.05, 50.62, 3.10, 50.64))
 
-# avec les geometries
-gdf <- dvf.geomutations(in_bbox=c(3, 50, 3.01, 50.01))
-```
-
-``` r
-## Récupérer les friches
-# sur un département
-df <- cartofriches.friches(coddep='59')
-
-# sur une commune avec les contours géométriques
-gdf <- cartofriches.geofriches(code_insee=c("59350", "59009"))
+# Friches d'un département, et avec contours sur une commune
+friches <- cartofriches.friches(coddep = "59")
+geofriches <- cartofriches.geofriches(code_insee = "59350")
 ```
 
 ## Accès restreint
 
-Pour les données Fichiers fonciers et DV3F, il faut disposer d’un
-**jeton d’accès API** pour s’authentifier et récupérer les données
-correspondantes. Le jeton est fourni au module via la fonction
-`configure()`
+Le jeton se place de préférence dans `~/.Renviron` (`APIFONCIER_TOKEN=...`, à éditer avec
+`usethis::edit_r_environ()`) plutôt qu'en clair dans un script.
 
 ``` r
-API_TOKEN <- "<MON_TOKEN_API>"
+configure(TOKEN = Sys.getenv("MON_JETON"))   # inutile si APIFONCIER_TOKEN est défini
 
-## Configuration préalable du jeton API
-configure(TOKEN=API_TOKEN)
+parcelles <- ff.parcelles(code_insee = "59646", catpro3 = "P")
+geoparcelles <- ff.geoparcelles(in_bbox = c(3, 50, 3.01, 50.01))
+dv3f <- dv3f.mutations(code_insee = "59646", valeurfonc_min = 1e6)
 ```
 
-Une fois, le jeton configuré, les fonctions accessibles via le token
-sont désormais utilisables.
+## Fonctions
 
-``` r
-## Récupérer les parcelles
-# sur une commune
-df <- ff.parcelles(code_insee='59646')
+| Famille | Fonctions | Accès |
+|---|---|---|
+| Cartofriches | `cartofriches.friches()`, `cartofriches.geofriches()`, `cartofriches.friche()` | libre |
+| DVF+ open data | `dvf.mutations()`, `dvf.geomutations()`, `dvf.mutation()` | libre |
+| DV3F | `dv3f.mutations()`, `dv3f.geomutations()`, `dv3f.mutation()` | jeton |
+| Fichiers fonciers | `ff.parcelles()`, `ff.geoparcelles()`, `ff.tups()`, `ff.geotups()`, `ff.locaux()`, `ff.proprios()` et leurs fonctions de détail | jeton |
+| Consommation d'espaces | `conso_enaf.communes()`, `conso_enaf.departements()` | libre |
+| Marché immobilier | `marche.prix_volume()`, `marche.activite()`, `marche.accessibilite()`, `marche.valorisation()`, `prix.*()` | libre |
+| Divers | `metadonnees.versions()`, `apifoncier_get()`, `configure()`, `get_config()`, `reset()`, `clear_cache()` | |
 
-# sur une commune avec les contours géométriques
-gdf <- ff.geoparcelles(in_bbox=c(3, 50, 3.01, 50.01))
-```
+Toutes les fonctions de liste acceptent `paginate = FALSE` (aperçu de la première page),
+`output = "list"` (enregistrements bruts) et des paramètres d'API supplémentaires nommés.
 
-``` r
-# Récupérer les mutations de DV3F
+## Documentation
 
-# sur une commune
-df <- dv3f.mutations(code_insee='59646')
+- [Site du paquet](https://rcadot.github.io/r.apifoncier/) : référence des fonctions,
+  articles thématiques et [dictionnaire de données](https://rcadot.github.io/r.apifoncier/articles/dictionnaire-donnees.html).
+- `vignette("apifoncier")` : prise en main ; `vignette("configuration")` : configuration,
+  performances, cache et sécurité.
+- [doc-datafoncier.cerema.fr](https://doc-datafoncier.cerema.fr) : signification des
+  variables ; [datafoncier.cerema.fr](https://datafoncier.cerema.fr) : présentation des données.
 
-# sur une commune avec les contours géométriques
-gdf <- dv3f.geomutations(in_bbox=[3, 50, 3.01, 50.01])
-```
-
-# Ressources
-
-Pour retrouver toutes les informations sur les données foncières :
-[datafoncier.cerema.fr](https://datafoncier.cerema.fr/)
-
-Dictionnaire et documentation sur toutes les variables :
-[doc-datafoncier.cerema.fr](doc-datafoncier.cerema.fr)
+Un client Python équivalent existe : [py.apifoncier](https://github.com/rcadot/py.apifoncier).

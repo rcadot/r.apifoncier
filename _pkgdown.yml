@@ -3,28 +3,68 @@ template:
   bootstrap: 5
   bootswatch: cosmo
 lang: fr
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+- title: Bien démarrer
+  navbar: ~
+  contents:
+  - apifoncier
+  - configuration
+  - articles/dictionnaire-donnees
+- title: Données en accès libre
+  navbar: Données en accès libre
+  contents:
+  - articles/Consommation-ENAF
+  - articles/Indicateurs-de-prix
+  - articles/DVF
+  - articles/Cartofriches
+- title: Données en accès restreint
+  navbar: Données en accès restreint
+  contents:
+  - articles/Fichiers-Fonciers
+  - articles/DV3F
+
 reference:
-- title: Indicateurs de consommation d’espace
-  desc: Fonctions permettant l'accès aux données de consommation d'ENAF
+- title: Consommation d'espaces
+  desc: Indicateurs annuels de consommation d'espaces naturels, agricoles et forestiers.
   contents: starts_with("conso_enaf")
-- title: Cartofriches
-  desc: Fonctions permettant l'accès aux données issues de cartofriches
-  contents: starts_with("cartofriches")
-- title: Indicateurs de prix
-  desc: Fonctions permettant l'accès aux indicateurs de prix
-  contents: starts_with("prix.")
-- title: DVF+ open-data
-  desc: Fonctions permettant l'accès aux données issues de DVF+
+- title: Marché immobilier
+  desc: Indicateurs de prix, de volume, d'activité, d'accessibilité et de valorisation issus de DV3F.
+  contents:
+  - starts_with("marche.")
+  - starts_with("prix.")
+- title: DVF+ open data
+  desc: Mutations DVF+ en accès libre.
   contents: starts_with("dvf.")
+- title: Cartofriches
+  desc: Friches recensées par Cartofriches.
+  contents: starts_with("cartofriches")
 - title: DV3F
-  desc: Fonctions permettant l'accès aux données issues de DV3F
+  desc: Mutations DV3F (accès restreint).
   contents: starts_with("dv3f.")
 - title: Fichiers fonciers
-  desc: Fonctions permettant l'accès aux données issues des fichiers fonciers
+  desc: Parcelles, unités foncières, locaux et droits de propriété (accès restreint).
   contents: starts_with("ff.")
-- title: Configuration
-  desc: Fonctions permettant de configurer son token et son proxy
+- title: Accès générique et métadonnées
   contents:
-  - matches("configure")
-  - matches("reset")
-
+  - apifoncier_get
+  - metadonnees.versions
+- title: Configuration
+  desc: Jeton, proxy, parallélisme, nouvelles tentatives et cache.
+  contents:
+  - configure
+  - get_config
+  - reset
+  - clear_cache
+- title: Interne
+  contents:
+  - apifoncier-package
+  - apifoncier-params
+  - mutations-params
+  - indicateurs-params
+  - '%>%'

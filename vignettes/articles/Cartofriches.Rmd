@@ -3,101 +3,55 @@ title: "Cartofriches"
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,eval = T,
-  comment = "#>"
-)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE,
+                      fig.width = 7, fig.height = 5)
 ```
 
+[Cartofriches](https://cartofriches.cerema.fr/) recense les friches identifiées par le Cerema
+et ses partenaires. Les données sont en accès libre, par commune, département, emprise
+(1° de côté au plus par requête, découpage automatique au-delà) ou point.
 
-
-# Présentation
-
-`r.apifoncier` permet d’interroger librement les **données des friches** produites par le Cerema. Plus de détails sur [Cartofriches](https://cartofriches.cerema.fr/).
-
-Les données proposées sont disponibles sous forme de dataframe ou sf, accessible soit via le code insee de la commune, du département ou une emprise geographique.
-
-# Description des fonctions
-
-## cartofriches.friches()
-
-Retourne les friches issues de Cartofriches pour le périmètre demandé sous forme d’un dataframe
-
-```r
-cartofriches.friches(code_insee="59350")
-cartofriches.friches(coddep="59")
-cartofriches.friches(in_bbox=c(3, 50, 4, 51))
-```
-
-
-## cartofriches.geofriches()
-
-Retourne les friches issues de Cartofriches pour le périmètre demandé sous forme d’un sf
-
-```r
-cartofriches.geofriches(code_insee="59350")
-cartofriches.geofriches(coddep="59")
-cartofriches.geofriches(in_bbox=c(3, 50, 4, 51))
-```
-
-## cartofriches.friche()
-
-Renvoi la friche correpondant au site_id
-
-```r
-cartofriches.friche(site_id="id_du_site")
-```
-
-_Retrouvez toutes les fonctions liées aux données de cartofriches directement dans [l'onglet Référence](https://rcadot.github.io/r.apifoncier/reference/index.html#cartofriches)._
-
-
-# Exemples
-
-
-## Communes ayant le plus de friches identifiées sur un département
-
-On charge les packages nécessaires.
-
-```{r setup, message=FALSE, warning=FALSE}
-library(mapview)
+```{r}
 library(apifoncier)
-library(tidyverse)
-library(plotly)
+library(dplyr)
+library(ggplot2)
 ```
 
-On récupère les friches du département 59
+## Fonctions
+
+```{r, eval = FALSE}
+cartofriches.friches(coddep = "59", surface_min = 10000)
+cartofriches.geofriches(code_insee = c("59350", "59009"))
+cartofriches.friche("59350_10190")
+```
+
+## Exemple : communes du Nord comptant le plus de friches
 
 ```{r}
-df <- cartofriches.friches(coddep="59")
+friches <- cartofriches.friches(coddep = "59")
+
+top <- friches |>
+  count(comm_nom, sort = TRUE) |>
+  slice_head(n = 15)
+
+ggplot(top, aes(n, reorder(comm_nom, n))) +
+  geom_col(fill = "#2c7fb8") +
+  labs(title = sprintf("%s compte %d des %s friches du Nord", top$comm_nom[1], top$n[1],
+                       format(nrow(friches), big.mark = " ")),
+       x = "friches", y = NULL, caption = "Source : Cartofriches (Cerema)") +
+  theme_minimal()
 ```
+
+## Exemple : friches sur une emprise
 
 ```{r}
-# Décompte par commune
-result <-
-  df %>% 
-  group_by(comm_nom) %>% 
-  tally() %>% 
-  arrange(desc(n)) %>% 
-  head(15)
+geofriches <- cartofriches.geofriches(in_bbox = c(3, 50.5, 3.3, 50.75))
 
-# Génération du graphique
-result %>% 
-  plot_ly(
-    x=~n,
-    y=~comm_nom
-  ) %>% 
-  layout(
-  xaxis = list(title = "Nombre de friches"),
-  yaxis = list(title = "Communes",categoryorder = "total descending"),
-  title = "Communes ayant le plus de friches dans le département du Nord"
-)
+ggplot(geofriches) +
+  geom_sf(data = sf::st_point_on_surface(geofriches), aes(colour = site_statut), size = 1) +
+  labs(title = sprintf("%d friches autour de Lille, dont %d %% potentielles", nrow(geofriches),
+                       round(100 * mean(geofriches$site_statut == "friche potentielle"))),
+       colour = NULL,
+       caption = "Source : Cartofriches (Cerema)") +
+  theme_void()
 ```
-
-## Affichage des friches dans une emprise rectangulaire
-
-```{r message=FALSE, warning=FALSE}
-sf <- cartofriches.geofriches(in_bbox=c(3, 50, 3.5, 50.5))
-
-mapview(sf)
-```
-

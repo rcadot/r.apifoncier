@@ -1,0 +1,240 @@
+# apifoncier
+
+`apifoncier` interroge depuis R l’[API Données
+foncières](https://apidf.cerema.dev/) du Cerema : Fichiers fonciers,
+DV3F, DVF+ open data, Cartofriches, consommation d’espaces naturels,
+agricoles et forestiers et indicateurs de marché immobilier. Les
+résultats sont renvoyés sous forme de `tibble` ou d’objets `sf`.
+
+Les pages d’un résultat, les lots de codes et les tuiles d’une emprise
+sont téléchargés en parallèle : les 66 969 mutations DVF+ de Lille
+arrivent en 51 secondes, contre environ cinq minutes en lecture page à
+page. Les erreurs transitoires sont retentées et un cache disque peut
+être activé.
+
+> Les Fichiers fonciers et DV3F sont à accès restreint : ils nécessitent
+> un jeton, délivré aux structures bénéficiaires sur
+> [ConsultDF](https://consultdf.cerema.fr/consultdf/services/apidf).
+
+## Installation
+
+``` r
+
+# install.packages("pak")
+pak::pak("rcadot/r.apifoncier")
+```
+
+## Accès libre
+
+``` r
+
+library(apifoncier)
+
+# Consommation d'espaces NAF (m²) : naf_arti est le total, conso_* son détail
+conso <- conso_enaf.communes(code_insee = c("59350", "62041"), annee_min = 2011)
+
+# Prix et volumes de ventes (DV3F)
+prix <- marche.prix_volume("communes", code = c("59350", "59646"), periode = "triennal")
+
+# Mutations DVF+ d'une commune, puis avec géométries sur une emprise
+mutations <- dvf.mutations(code_insee = "59350", anneemut_min = 2020)
+geomutations <- dvf.geomutations(in_bbox = c(3.05, 50.62, 3.10, 50.64))
+
+# Friches d'un département, et avec contours sur une commune
+friches <- cartofriches.friches(coddep = "59")
+geofriches <- cartofriches.geofriches(code_insee = "59350")
+```
+
+## Accès restreint
+
+Le jeton se place de préférence dans `~/.Renviron`
+(`APIFONCIER_TOKEN=...`, à éditer avec `usethis::edit_r_environ()`)
+plutôt qu’en clair dans un script.
+
+``` r
+
+configure(TOKEN = Sys.getenv("MON_JETON"))   # inutile si APIFONCIER_TOKEN est défini
+
+parcelles <- ff.parcelles(code_insee = "59646", catpro3 = "P")
+geoparcelles <- ff.geoparcelles(in_bbox = c(3, 50, 3.01, 50.01))
+dv3f <- dv3f.mutations(code_insee = "59646", valeurfonc_min = 1e6)
+```
+
+## Fonctions
+
+| Famille | Fonctions | Accès |
+|----|----|----|
+| Cartofriches | [`cartofriches.friches()`](https://rcadot.github.io/r.apifoncier/reference/cartofriches.friches.md), [`cartofriches.geofriches()`](https://rcadot.github.io/r.apifoncier/reference/cartofriches.friches.md), [`cartofriches.friche()`](https://rcadot.github.io/r.apifoncier/reference/cartofriches.friche.md) | libre |
+| DVF+ open data | [`dvf.mutations()`](https://rcadot.github.io/r.apifoncier/reference/dvf.mutations.md), [`dvf.geomutations()`](https://rcadot.github.io/r.apifoncier/reference/dvf.mutations.md), [`dvf.mutation()`](https://rcadot.github.io/r.apifoncier/reference/dvf.mutation.md) | libre |
+| DV3F | [`dv3f.mutations()`](https://rcadot.github.io/r.apifoncier/reference/dv3f.mutations.md), [`dv3f.geomutations()`](https://rcadot.github.io/r.apifoncier/reference/dv3f.mutations.md), [`dv3f.mutation()`](https://rcadot.github.io/r.apifoncier/reference/dv3f.mutation.md) | jeton |
+| Fichiers fonciers | [`ff.parcelles()`](https://rcadot.github.io/r.apifoncier/reference/ff.parcelles.md), [`ff.geoparcelles()`](https://rcadot.github.io/r.apifoncier/reference/ff.parcelles.md), [`ff.tups()`](https://rcadot.github.io/r.apifoncier/reference/ff.tups.md), [`ff.geotups()`](https://rcadot.github.io/r.apifoncier/reference/ff.tups.md), [`ff.locaux()`](https://rcadot.github.io/r.apifoncier/reference/ff.locaux.md), [`ff.proprios()`](https://rcadot.github.io/r.apifoncier/reference/ff.proprios.md) et leurs fonctions de détail | jeton |
+| Consommation d’espaces | [`conso_enaf.communes()`](https://rcadot.github.io/r.apifoncier/reference/conso_enaf.communes.md), [`conso_enaf.departements()`](https://rcadot.github.io/r.apifoncier/reference/conso_enaf.communes.md) | libre |
+| Marché immobilier | [`marche.prix_volume()`](https://rcadot.github.io/r.apifoncier/reference/marche.prix_volume.md), [`marche.activite()`](https://rcadot.github.io/r.apifoncier/reference/marche.activite.md), [`marche.accessibilite()`](https://rcadot.github.io/r.apifoncier/reference/marche.accessibilite.md), [`marche.valorisation()`](https://rcadot.github.io/r.apifoncier/reference/marche.valorisation.md), `prix.*()` | libre |
+| Divers | [`metadonnees.versions()`](https://rcadot.github.io/r.apifoncier/reference/metadonnees.versions.md), [`apifoncier_get()`](https://rcadot.github.io/r.apifoncier/reference/apifoncier_get.md), [`configure()`](https://rcadot.github.io/r.apifoncier/reference/configure.md), [`get_config()`](https://rcadot.github.io/r.apifoncier/reference/get_config.md), [`reset()`](https://rcadot.github.io/r.apifoncier/reference/reset.md), [`clear_cache()`](https://rcadot.github.io/r.apifoncier/reference/clear_cache.md) |  |
+
+Toutes les fonctions de liste acceptent `paginate = FALSE` (aperçu de la
+première page), `output = "list"` (enregistrements bruts) et des
+paramètres d’API supplémentaires nommés.
+
+## Documentation
+
+- [Site du paquet](https://rcadot.github.io/r.apifoncier/) : référence
+  des fonctions, articles thématiques et [dictionnaire de
+  données](https://rcadot.github.io/r.apifoncier/articles/dictionnaire-donnees.html).
+- [`vignette("apifoncier")`](https://rcadot.github.io/r.apifoncier/articles/apifoncier.md)
+  : prise en main ;
+  [`vignette("configuration")`](https://rcadot.github.io/r.apifoncier/articles/configuration.md)
+  : configuration, performances, cache et sécurité.
+- [doc-datafoncier.cerema.fr](https://doc-datafoncier.cerema.fr) :
+  signification des variables ;
+  [datafoncier.cerema.fr](https://datafoncier.cerema.fr) : présentation
+  des données.
+
+Un client Python équivalent existe :
+[py.apifoncier](https://github.com/rcadot/py.apifoncier).
+
+# Index du paquet
+
+## Consommation d’espaces
+
+Indicateurs annuels de consommation d’espaces naturels, agricoles et
+forestiers.
+
+- [`conso_enaf.communes()`](https://rcadot.github.io/r.apifoncier/reference/conso_enaf.communes.md)
+  [`conso_enaf.departements()`](https://rcadot.github.io/r.apifoncier/reference/conso_enaf.communes.md)
+  : Consommation d'espaces naturels, agricoles et forestiers
+
+## Marché immobilier
+
+Indicateurs de prix, de volume, d’activité, d’accessibilité et de
+valorisation issus de DV3F.
+
+- [`marche.accessibilite()`](https://rcadot.github.io/r.apifoncier/reference/marche.accessibilite.md)
+  : Indicateurs d'accessibilité financière
+- [`marche.activite()`](https://rcadot.github.io/r.apifoncier/reference/marche.activite.md)
+  : Indicateurs d'activité du marché immobilier
+- [`marche.prix_volume()`](https://rcadot.github.io/r.apifoncier/reference/marche.prix_volume.md)
+  : Indicateurs de prix et de volume des ventes
+- [`marche.valorisation()`](https://rcadot.github.io/r.apifoncier/reference/marche.valorisation.md)
+  : Indicateurs de valorisation du parc
+- [`prix.communes()`](https://rcadot.github.io/r.apifoncier/reference/prix.communes.md)
+  [`prix.epci()`](https://rcadot.github.io/r.apifoncier/reference/prix.communes.md)
+  [`prix.aav()`](https://rcadot.github.io/r.apifoncier/reference/prix.communes.md)
+  [`prix.departements()`](https://rcadot.github.io/r.apifoncier/reference/prix.communes.md)
+  [`prix.regions()`](https://rcadot.github.io/r.apifoncier/reference/prix.communes.md)
+  : Indicateurs de prix par échelle géographique
+
+## DVF+ open data
+
+Mutations DVF+ en accès libre.
+
+- [`dvf.mutation()`](https://rcadot.github.io/r.apifoncier/reference/dvf.mutation.md)
+  : Détail d'une mutation DVF+ open data
+- [`dvf.mutations()`](https://rcadot.github.io/r.apifoncier/reference/dvf.mutations.md)
+  [`dvf.geomutations()`](https://rcadot.github.io/r.apifoncier/reference/dvf.mutations.md)
+  : Mutations DVF+ open data
+
+## Cartofriches
+
+Friches recensées par Cartofriches.
+
+- [`cartofriches.friche()`](https://rcadot.github.io/r.apifoncier/reference/cartofriches.friche.md)
+  : Détail d'une friche
+- [`cartofriches.friches()`](https://rcadot.github.io/r.apifoncier/reference/cartofriches.friches.md)
+  [`cartofriches.geofriches()`](https://rcadot.github.io/r.apifoncier/reference/cartofriches.friches.md)
+  : Friches de Cartofriches
+
+## DV3F
+
+Mutations DV3F (accès restreint).
+
+- [`dv3f.mutation()`](https://rcadot.github.io/r.apifoncier/reference/dv3f.mutation.md)
+  : Détail d'une mutation DV3F
+- [`dv3f.mutations()`](https://rcadot.github.io/r.apifoncier/reference/dv3f.mutations.md)
+  [`dv3f.geomutations()`](https://rcadot.github.io/r.apifoncier/reference/dv3f.mutations.md)
+  : Mutations DV3F
+
+## Fichiers fonciers
+
+Parcelles, unités foncières, locaux et droits de propriété (accès
+restreint).
+
+- [`ff.local()`](https://rcadot.github.io/r.apifoncier/reference/ff.local.md)
+  : Détail d'un local des Fichiers fonciers
+- [`ff.locaux()`](https://rcadot.github.io/r.apifoncier/reference/ff.locaux.md)
+  : Locaux des Fichiers fonciers
+- [`ff.parcelle()`](https://rcadot.github.io/r.apifoncier/reference/ff.parcelle.md)
+  : Détail d'une parcelle des Fichiers fonciers
+- [`ff.parcelles()`](https://rcadot.github.io/r.apifoncier/reference/ff.parcelles.md)
+  [`ff.geoparcelles()`](https://rcadot.github.io/r.apifoncier/reference/ff.parcelles.md)
+  : Parcelles des Fichiers fonciers
+- [`ff.proprio()`](https://rcadot.github.io/r.apifoncier/reference/ff.proprio.md)
+  : Détail d'un droit de propriété des Fichiers fonciers
+- [`ff.proprios()`](https://rcadot.github.io/r.apifoncier/reference/ff.proprios.md)
+  : Droits de propriété des Fichiers fonciers
+- [`ff.tup()`](https://rcadot.github.io/r.apifoncier/reference/ff.tup.md)
+  : Détail d'une unité foncière (TUP)
+- [`ff.tups()`](https://rcadot.github.io/r.apifoncier/reference/ff.tups.md)
+  [`ff.geotups()`](https://rcadot.github.io/r.apifoncier/reference/ff.tups.md)
+  : Unités foncières (TUP) des Fichiers fonciers
+
+## Accès générique et métadonnées
+
+- [`apifoncier_get()`](https://rcadot.github.io/r.apifoncier/reference/apifoncier_get.md)
+  : Interroger librement un endpoint de l'API
+- [`metadonnees.versions()`](https://rcadot.github.io/r.apifoncier/reference/metadonnees.versions.md)
+  : Millésimes des données servies par l'API
+
+## Configuration
+
+Jeton, proxy, parallélisme, nouvelles tentatives et cache.
+
+- [`configure()`](https://rcadot.github.io/r.apifoncier/reference/configure.md)
+  : Configurer le paquet
+- [`get_config()`](https://rcadot.github.io/r.apifoncier/reference/get_config.md)
+  : Lire la configuration courante
+- [`reset()`](https://rcadot.github.io/r.apifoncier/reference/reset.md)
+  : Rétablir la configuration par défaut
+- [`clear_cache()`](https://rcadot.github.io/r.apifoncier/reference/clear_cache.md)
+  : Vider le cache disque
+
+## Interne
+
+- [`apifoncier`](https://rcadot.github.io/r.apifoncier/reference/apifoncier-package.md)
+  [`apifoncier-package`](https://rcadot.github.io/r.apifoncier/reference/apifoncier-package.md)
+  : apifoncier : client R de l'API Données foncières du Cerema
+- [`apifoncier-params`](https://rcadot.github.io/r.apifoncier/reference/apifoncier-params.md)
+  : Paramètres communs aux fonctions de l'API
+- [`mutations-params`](https://rcadot.github.io/r.apifoncier/reference/mutations-params.md)
+  : Paramètres communs aux mutations DVF+ et DV3F
+- [`indicateurs-params`](https://rcadot.github.io/r.apifoncier/reference/indicateurs-params.md)
+  : Paramètres communs aux indicateurs
+- [`` `%>%` ``](https://rcadot.github.io/r.apifoncier/reference/pipe.md)
+  : Opérateur pipe
+
+# Articles
+
+### Bien démarrer
+
+- [Prise en
+  main](https://rcadot.github.io/r.apifoncier/articles/apifoncier.md):
+- [Configuration et
+  performances](https://rcadot.github.io/r.apifoncier/articles/configuration.md):
+- [Dictionnaire de
+  données](https://rcadot.github.io/r.apifoncier/articles/dictionnaire-donnees.md):
+
+### Données en accès libre
+
+- [Consommation d'espaces naturels, agricoles et
+  forestiers](https://rcadot.github.io/r.apifoncier/articles/Consommation-ENAF.md):
+- [Indicateurs de marché
+  immobilier](https://rcadot.github.io/r.apifoncier/articles/Indicateurs-de-prix.md):
+- [DVF+ open
+  data](https://rcadot.github.io/r.apifoncier/articles/DVF.md):
+- [Cartofriches](https://rcadot.github.io/r.apifoncier/articles/Cartofriches.md):
+
+### Données en accès restreint
+
+- [Fichiers
+  fonciers](https://rcadot.github.io/r.apifoncier/articles/Fichiers-Fonciers.md):
+- [DV3F](https://rcadot.github.io/r.apifoncier/articles/DV3F.md):

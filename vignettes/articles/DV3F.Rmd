@@ -3,47 +3,58 @@ title: "DV3F"
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,eval = T,
-  comment = "#>"
-)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
+DV3F enrichit DVF+ de la typologie des acheteurs et des vendeurs, d'une typologie fine des
+biens et de filtres de qualité. L'accès est restreint : un jeton est nécessaire, délivré
+aux structures bénéficiaires sur
+[ConsultDF](https://consultdf.cerema.fr/consultdf/services/apidf). Le code de cet article
+n'est pas exécuté lors de la construction du site.
 
+## Configuration du jeton
 
-# Présentation
+Le jeton se place de préférence dans `~/.Renviron` :
 
-`apifoncier` permet d’interroger les **mutations issues de DV3F**, base de données enrichie sur les marchés fonciers et immobiliers du Cerema. Plus de détails sur [DV3F](https://datafoncier.cerema.fr/dv3f)
-
-Les données proposées sont disponibles sous forme de dataframe ou geodataframe, accessible soit via le code insee de la commune, du département ou une emprise geographique.
-
-
-> *L’accès aux données DV3F nécessite d’appartenir à une structure publique bénéficiaire et d’avoir prélablement obtenu un jeton API. Rendez-vous sur [ConsultDF](https://consultdf.cerema.fr/consultdf/services/apidf) pour plus d’informations.*
-
- 
-# Configuration du package
-
-L'ensemble des requêtes nécessitent un *token* qui se configure de la manière suivante :
-
-```r
-configure(TOKEN="mon_token")
+```
+APIFONCIER_TOKEN=mon_jeton
 ```
 
- 
-# Description des fonctions
+Il est alors lu automatiquement. À défaut :
 
+```{r}
+library(apifoncier)
+configure(TOKEN = Sys.getenv("MON_JETON"))
+```
 
-## dv3f.mutations()
+## Fonctions
 
-Retourne les mutations issues de DV3F pour le périmètre demandée sous forme d’un dataframe
+```{r}
+# Mutations d'une commune, filtrées sur la valeur et le type d'acheteur
+dv3f.mutations(code_insee = "59646", valeurfonc_min = 1e6, codtypproa = "P")
 
-## dv3f.geomutations()
+# Mutations avec géométries sur une emprise
+dv3f.geomutations(in_bbox = c(3, 50, 3.01, 50.01), fields = "all")
 
-Retourne les mutations issues de DV3F pour le périmètre demandée sous forme d’un sf
+# Détail d'une mutation
+dv3f.mutation(18242590)
+```
 
-## dv3f.mutation()
+Les filtres propres à DV3F sont `codtypprov` et `codtypproa` (typologie du vendeur et de
+l'acheteur), `filtre` (exclusion de transactions particulières) et `segmtab` (segment du
+terrain à bâtir). Leur signification est détaillée sur
+[doc-datafoncier.cerema.fr](https://doc-datafoncier.cerema.fr/dv3f/doc/).
 
-Renvoie la mutation correspondant à l’identifiant idmutation
+## Exemple : ventes de maisons à des personnes physiques
 
+```{r}
+library(dplyr)
 
-_Retrouvez l'ensemble des fonctions `dv3f.*` dans [l'onglet référence](https://rcadot.github.io/r.apifoncier/reference/index.html#dv-f)._
+maisons <- dv3f.mutations(code_insee = c("59350", "59646"), codtypbien = "111",
+                          codtypproa = "P", anneemut_min = 2020)
+
+maisons |>
+  mutate(prix_m2 = as.numeric(valeurfonc) / as.numeric(sbati)) |>
+  group_by(anneemut) |>
+  summarise(ventes = n(), prix_m2_median = median(prix_m2, na.rm = TRUE))
+```
