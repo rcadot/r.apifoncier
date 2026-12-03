@@ -2,66 +2,91 @@
 % Please edit documentation in R/ff.R
 \name{ff.locaux}
 \alias{ff.locaux}
-\title{Retourne les locaux des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe}
+\title{Locaux des Fichiers fonciers}
 \usage{
 ff.locaux(
   code_insee = NULL,
-  lon_lat = NULL,
-  in_bbox = NULL,
-  dteloc = NULL,
   fields = NULL,
+  ordering = NULL,
+  catpro3 = NULL,
+  dteloc = NULL,
   idpar = NULL,
   idprocpte = NULL,
   idsec = NULL,
   locprop = NULL,
   loghlls = NULL,
-  ordering = NULL,
   proba_rprs = NULL,
-  slocal_max = NULL,
   slocal_min = NULL,
+  slocal_max = NULL,
   typeact = NULL,
-  catpro3 = NULL,
-  ...
+  ...,
+  paginate = TRUE,
+  output = "tibble"
 )
 }
 \arguments{
-\item{code_insee}{Code INSEE communal ou d'arrondissement municipal (possibilité de passer un vecteur de code insee sans limite maximum)}
+\item{code_insee}{Code(s) INSEE communaux ou d'arrondissements municipaux
+(vecteur de chaînes, sans limite de nombre). Les codes sont regroupés par
+lots de 10 d'un même département, comme l'exige l'API, et les lots sont
+interrogés en parallèle.}
 
-\item{lon_lat}{Coordonnée du point au sein de la ou des friches renvoyées c(longitude, latitude).}
+\item{fields}{\code{"all"} pour obtenir tous les champs, sinon une sélection.}
 
-\item{in_bbox}{Emprise rectangulaire (via Longitude min,Latitude min,Longitude max,Latitude max). L'emprise demandée ne doit pas excéder un carré de 0.02 deg. x 0.02 deg.}
+\item{ordering}{Champ(s) de tri, préfixé(s) de \code{-} pour un ordre décroissant.}
 
-\item{dteloc}{Type(s) de local (il est possible de spécifier plusieurs types et de séparer par une virgule) - exemple : dteloc=1,2 - cf dteloc}
+\item{catpro3}{Code(s) de catégorie de propriétaire ; les premiers niveaux
+suffisent (\code{c("P", "F2", "A2c")}).}
 
-\item{fields}{Retourne tous les champs associés si fields=all, sinon retourne uniquement une selection de champs.}
+\item{dteloc}{Type(s) de local (\code{c(1, 2)} : maisons et appartements).}
 
-\item{idpar}{Identifiant de parcelle - cf idpar}
+\item{idpar}{Identifiant de parcelle.}
 
-\item{idprocpte}{Identifiant de compte communal - cf idprocpte}
+\item{idprocpte}{Identifiant de compte communal.}
 
-\item{idsec}{Identifiant de section cadastrale - cf idsec}
+\item{idsec}{Identifiant de section cadastrale.}
 
-\item{locprop}{Localisation généralisée du propriétaire recevant la Taxe Foncière - cf locprop}
+\item{locprop}{Localisation généralisée du propriétaire.}
 
-\item{loghlls}{Logement d’habitation de type logement social repéré par exonération - cf loghlls}
+\item{loghlls}{Logement social repéré par exonération.}
 
-\item{ordering}{Champs à utiliser pour ordonner le résultat. Default NULL}
+\item{proba_rprs}{Probabilité de résidence principale ou secondaire
+(\code{c("AC", "NO")}).}
 
-\item{proba_rprs}{Probabilité de résidence principale ou secondaire (il est possible de spécifier plusieurs types et de séparer par une virgule) - exemple : proba_rprs=AC,NO - cf proba_rprs}
+\item{slocal_min, slocal_max}{Surface des parties d'évaluation (m²).}
 
-\item{slocal_max}{Surface maximale des parties d'évaluation (m2) - cf slocal}
+\item{typeact}{Code(s) de catégorie de local d'activité ; les premiers
+niveaux suffisent (\code{c("MAG", "SPE3")}).}
 
-\item{slocal_min}{Surface minimale des parties d'évaluation (m2) - cf slocal}
+\item{...}{Paramètres d'API supplémentaires, nommés, transmis tels quels
+(filtres ajoutés à l'API après cette version du paquet).}
 
-\item{typeact}{Chaîne(s) de caractères contenue dans le classement du local selon le type d'activité (Code catégorie du local d’activité) (il est possible de ne specifier que les premiers niveaux et de séparer par une virgule) - exemple : typeact=MAG,SPE3 - cf typeact}
+\item{paginate}{\code{FALSE} pour ne récupérer que la première page de chaque
+requête (aperçu rapide).}
 
-\item{catpro3}{Chaîne(s) de caractères contenue dans le code de catégorie de propriétaire (il est possible de ne specifier que les premiers niveaux et de séparer par une virgule) - exemple : catpro3=P,F2,A2c - cf catpro3}
-
-\item{...}{pour futurs developpements}
+\item{output}{\code{"tibble"} (défaut : \code{tibble}, ou objet \code{sf} pour les
+fonctions \verb{geo*}) ou \code{"list"} (enregistrements bruts, FeatureCollection
+pour les fonctions \verb{geo*}).}
 }
 \value{
-Retourne les locaux des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe
+Un tibble des locaux.
 }
 \description{
-Retourne les locaux des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe
+Renvoie les locaux des communes demandées. Accès restreint. L'API
+n'accepte pour cet endpoint ni emprise ni point : \code{code_insee} est requis.
 }
+\examples{
+\dontrun{
+ff.locaux(code_insee = "59646", dteloc = c(1, 2))
+}
+}
+\seealso{
+Other ff:
+\code{\link[=ff.local]{ff.local()}},
+\code{\link[=ff.parcelle]{ff.parcelle()}},
+\code{\link[=ff.parcelles]{ff.parcelles()}},
+\code{\link[=ff.proprio]{ff.proprio()}},
+\code{\link[=ff.proprios]{ff.proprios()}},
+\code{\link[=ff.tup]{ff.tup()}},
+\code{\link[=ff.tups]{ff.tups()}}
+}
+\concept{ff}

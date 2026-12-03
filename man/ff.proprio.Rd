@@ -2,18 +2,32 @@
 % Please edit documentation in R/ff.R
 \name{ff.proprio}
 \alias{ff.proprio}
-\title{Renvoie le droit de propriété correspondant à l’identifiant idprodroit}
+\title{Détail d'un droit de propriété des Fichiers fonciers}
 \usage{
-ff.proprio(idprodroit = NULL, ...)
+ff.proprio(idprodroit)
 }
 \arguments{
-\item{idprodroit}{identifiant du proprietaire}
-
-\item{...}{pour futurs developpements}
+\item{idprodroit}{Identifiant du droit de propriété.}
 }
 \value{
-Renvoie le droit de propriété correspondant à l’identifiant idprodroit
+Un tibble d'une ligne.
 }
 \description{
-Renvoie le droit de propriété correspondant à l’identifiant idprodroit
+Accès restreint : un jeton est nécessaire (voir \code{\link[=configure]{configure()}}).
 }
+\examples{
+\dontrun{
+ff.proprio("59001+0000101")
+}
+}
+\seealso{
+Other ff:
+\code{\link[=ff.local]{ff.local()}},
+\code{\link[=ff.locaux]{ff.locaux()}},
+\code{\link[=ff.parcelle]{ff.parcelle()}},
+\code{\link[=ff.parcelles]{ff.parcelles()}},
+\code{\link[=ff.proprios]{ff.proprios()}},
+\code{\link[=ff.tup]{ff.tup()}},
+\code{\link[=ff.tups]{ff.tups()}}
+}
+\concept{ff}

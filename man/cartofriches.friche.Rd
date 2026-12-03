@@ -2,18 +2,29 @@
 % Please edit documentation in R/cartofriches.R
 \name{cartofriches.friche}
 \alias{cartofriches.friche}
-\title{Renvoi la friche correpondant au site_id}
+\title{Détail d'une friche}
 \usage{
-cartofriches.friche(id_site = NULL, ...)
+cartofriches.friche(site_id = NULL, id_site = NULL)
 }
 \arguments{
-\item{id_site}{identifiant du site}
+\item{site_id}{Identifiant du site (champ \code{site_id}, par exemple
+\code{"59350_10190"}).}
 
-\item{...}{pour futurs developpements}
+\item{id_site}{Ancien nom de \code{site_id}, conservé pour compatibilité.}
 }
 \value{
-Renvoi la friche correpondant au site_id
+Un tibble d'une ligne.
 }
 \description{
-Renvoi la friche correpondant au site_id
+Détail d'une friche
 }
+\examples{
+\dontrun{
+cartofriches.friche("59350_10190")
+}
+}
+\seealso{
+Other cartofriches:
+\code{\link[=cartofriches.friches]{cartofriches.friches()}}
+}
+\concept{cartofriches}

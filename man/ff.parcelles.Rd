@@ -2,93 +2,163 @@
 % Please edit documentation in R/ff.R
 \name{ff.parcelles}
 \alias{ff.parcelles}
-\title{Retourne les parcelles issues des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe}
+\alias{ff.geoparcelles}
+\title{Parcelles des Fichiers fonciers}
 \usage{
 ff.parcelles(
   code_insee = NULL,
   lon_lat = NULL,
   in_bbox = NULL,
-  ctpdl = NULL,
-  dcntarti_max = NULL,
-  dcntarti_min = NULL,
-  dcntnaf_max = NULL,
-  dcntnaf_min = NULL,
-  dcntpa_max = NULL,
-  dcntpa_min = NULL,
   fields = NULL,
-  idcomtxt = NULL,
-  jannatmin_max = NULL,
-  jannatmin_min = NULL,
-  nlocal_max = NULL,
-  nlocal_min = NULL,
-  nlogh_max = NULL,
-  nlogh_min = NULL,
-  slocal_max = NULL,
-  slocal_min = NULL,
-  sprincp_max = NULL,
-  sprincp_min = NULL,
-  stoth_max = NULL,
-  stoth_min = NULL,
+  ordering = NULL,
   catpro3 = NULL,
-  ...
+  ctpdl = NULL,
+  dcntarti_min = NULL,
+  dcntarti_max = NULL,
+  dcntnaf_min = NULL,
+  dcntnaf_max = NULL,
+  dcntpa_min = NULL,
+  dcntpa_max = NULL,
+  idcomtxt = NULL,
+  idpar = NULL,
+  jannatmin_min = NULL,
+  jannatmin_max = NULL,
+  nlocal_min = NULL,
+  nlocal_max = NULL,
+  nlogh_min = NULL,
+  nlogh_max = NULL,
+  slocal_min = NULL,
+  slocal_max = NULL,
+  sprincp_min = NULL,
+  sprincp_max = NULL,
+  stoth_min = NULL,
+  stoth_max = NULL,
+  ...,
+  paginate = TRUE,
+  output = "tibble"
+)
+
+ff.geoparcelles(
+  code_insee = NULL,
+  lon_lat = NULL,
+  in_bbox = NULL,
+  fields = NULL,
+  catpro3 = NULL,
+  ctpdl = NULL,
+  dcntarti_min = NULL,
+  dcntarti_max = NULL,
+  dcntnaf_min = NULL,
+  dcntnaf_max = NULL,
+  dcntpa_min = NULL,
+  dcntpa_max = NULL,
+  idcomtxt = NULL,
+  idpar = NULL,
+  jannatmin_min = NULL,
+  jannatmin_max = NULL,
+  nlocal_min = NULL,
+  nlocal_max = NULL,
+  nlogh_min = NULL,
+  nlogh_max = NULL,
+  slocal_min = NULL,
+  slocal_max = NULL,
+  sprincp_min = NULL,
+  sprincp_max = NULL,
+  stoth_min = NULL,
+  stoth_max = NULL,
+  ...,
+  paginate = TRUE,
+  output = "tibble"
 )
 }
 \arguments{
-\item{code_insee}{Code INSEE communal ou d'arrondissement municipal (possibilité de passer un vecteur de code insee sans limite maximum)}
+\item{code_insee}{Code(s) INSEE communaux ou d'arrondissements municipaux
+(vecteur de chaînes, sans limite de nombre). Les codes sont regroupés par
+lots de 10 d'un même département, comme l'exige l'API, et les lots sont
+interrogés en parallèle.}
 
-\item{lon_lat}{Coordonnée du point au sein de la ou des friches renvoyées c(longitude, latitude).}
+\item{lon_lat}{Point \code{c(longitude, latitude)} contenu dans les objets renvoyés.}
 
-\item{in_bbox}{Emprise rectangulaire (via Longitude min,Latitude min,Longitude max,Latitude max). L'emprise demandée ne doit pas excéder un carré de 0.02 deg. x 0.02 deg.}
+\item{in_bbox}{Emprise \code{c(lon_min, lat_min, lon_max, lat_max)} en degrés
+(WGS84). Une emprise plus grande que la limite de l'endpoint (0,02° pour
+les Fichiers fonciers, DVF+ et DV3F, 1° pour Cartofriches) est découpée
+en tuiles, dans la limite de \code{MAX_TILES} (voir \code{\link[=configure]{configure()}}).}
 
-\item{ctpdl}{Type de pdl (type de copropriété) - cf ctpdl}
+\item{fields}{\code{"all"} pour obtenir tous les champs, sinon une sélection.}
 
-\item{dcntarti_max}{Surface artificialisée maximale de la parcelle (m2) - cf dcntarti}
+\item{ordering}{Champ(s) de tri, préfixé(s) de \code{-} pour un ordre décroissant.}
 
-\item{dcntarti_min}{Surface artificialisée minimale de la parcelle (m2) - cf dcntarti}
+\item{catpro3}{Code(s) de catégorie de propriétaire ; les premiers niveaux
+suffisent (\code{c("P", "F2", "A2c")}).}
 
-\item{dcntnaf_max}{Surface NAF maximale de la parcelle (m2) - cf dcntnaf}
+\item{ctpdl}{Type de pdl (type de copropriété).}
 
-\item{dcntnaf_min}{Surface NAF minimale de la parcelle (m2) - cf dcntnaf}
+\item{dcntarti_min, dcntarti_max}{Surface artificialisée de la parcelle (m²).}
 
-\item{dcntpa_max}{Surface maximale de la parcelle (m2) - cf dcntpa}
+\item{dcntnaf_min, dcntnaf_max}{Surface naturelle, agricole ou forestière de
+la parcelle (m²).}
 
-\item{dcntpa_min}{Surface minimale de la parcelle (m2) - cf dcntpa}
+\item{dcntpa_min, dcntpa_max}{Surface de la parcelle (m²).}
 
-\item{fields}{Retourne tous les champs associés si fields=all, sinon retourne uniquement une selection de champs.}
+\item{idcomtxt}{Chaîne contenue dans le libellé de la commune.}
 
-\item{idcomtxt}{Chaine de caractères contenue dans le libellé de la commune - cf idcomtxt}
+\item{idpar}{Identifiant(s) de parcelle (filtre ; un paramètre de
+localisation reste nécessaire).}
 
-\item{jannatmin_max}{Année maximale de construction du local le plus ancien - cf jannatmin}
+\item{jannatmin_min, jannatmin_max}{Année de construction du local le plus ancien.}
 
-\item{jannatmin_min}{Année minimale de construction du local le plus ancien - cf jannatmin}
+\item{nlocal_min, nlocal_max}{Nombre de locaux sur la parcelle.}
 
-\item{nlocal_max}{Nombre de locaux maximal sur la parcelle - cf nlocal}
+\item{nlogh_min, nlogh_max}{Nombre de logements sur la parcelle.}
 
-\item{nlocal_min}{Nombre de locaux minimal sur la parcelle - cf nlocal}
+\item{slocal_min, slocal_max}{Surface des parties d'évaluation (m²).}
 
-\item{nlogh_max}{Nombre de logements maximal sur la parcelle - cf nlogh}
+\item{sprincp_min, sprincp_max}{Surface des pièces principales
+professionnelles (m²).}
 
-\item{nlogh_min}{Nombre de logements minimal sur la parcelle - cf nlogh}
+\item{stoth_min, stoth_max}{Surface des pièces d'habitation (m²).}
 
-\item{slocal_max}{Surface maximale des parties d'évaluation (m2) - cf slocal}
+\item{...}{Paramètres d'API supplémentaires, nommés, transmis tels quels
+(filtres ajoutés à l'API après cette version du paquet).}
 
-\item{slocal_min}{Surface minimale des parties d'évaluation (m2) - cf slocal}
+\item{paginate}{\code{FALSE} pour ne récupérer que la première page de chaque
+requête (aperçu rapide).}
 
-\item{sprincp_max}{Surface maximale des pièces principales professionnelles (m2) - cf sprincp}
-
-\item{sprincp_min}{Surface minimale des pièces principales professionnelles (m2) - cf sprincp}
-
-\item{stoth_max}{Surface maximale des pièces d'habitation (m2) - cf stoth}
-
-\item{stoth_min}{Surface minimale des pièces d'habitation (m2) - cf stoth}
-
-\item{catpro3}{Chaîne(s) de caractères contenue dans le code de catégorie de propriétaire (il est possible de ne specifier que les premiers niveaux et de séparer par une virgule) - exemple : catpro3=P,F2,A2c - cf catpro3}
-
-\item{...}{pour futurs developpements}
+\item{output}{\code{"tibble"} (défaut : \code{tibble}, ou objet \code{sf} pour les
+fonctions \verb{geo*}) ou \code{"list"} (enregistrements bruts, FeatureCollection
+pour les fonctions \verb{geo*}).}
 }
 \value{
-Retourne les parcelles issues des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe
+Un tibble des parcelles ; un objet \code{sf} (EPSG:4326) pour
+\code{ff.geoparcelles()}.
 }
 \description{
-Retourne les parcelles issues des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe
+\code{ff.parcelles()} renvoie les parcelles des Fichiers fonciers sur le
+périmètre demandé ; \code{ff.geoparcelles()} y ajoute leur contour. Accès
+restreint : un jeton est nécessaire (voir \code{\link[=configure]{configure()}}). Les variables
+sont décrites sur \href{https://doc-datafoncier.cerema.fr/ff/doc_fftp/table/pnb10_parcelle/last/}{doc-datafoncier.cerema.fr}.
 }
+\section{Localisation}{
+
+Un paramètre de localisation au moins est requis. Si plusieurs sont
+fournis, seul le plus prioritaire est utilisé, dans l'ordre \code{lon_lat},
+\code{in_bbox}, \code{code_insee}, \code{code}, \code{coddep}, et un avertissement est émis.
+}
+
+\examples{
+\dontrun{
+configure(TOKEN = "mon_jeton")
+ff.parcelles(code_insee = "59646", catpro3 = "P")
+ff.geoparcelles(in_bbox = c(3, 50, 3.01, 50.01))
+}
+}
+\seealso{
+Other ff:
+\code{\link[=ff.local]{ff.local()}},
+\code{\link[=ff.locaux]{ff.locaux()}},
+\code{\link[=ff.parcelle]{ff.parcelle()}},
+\code{\link[=ff.proprio]{ff.proprio()}},
+\code{\link[=ff.proprios]{ff.proprios()}},
+\code{\link[=ff.tup]{ff.tup()}},
+\code{\link[=ff.tups]{ff.tups()}}
+}
+\concept{ff}

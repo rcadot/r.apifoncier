@@ -1,6 +1,7 @@
-#' Pipe operator
+#' Opérateur pipe
 #'
-#' See \code{magrittr::\link[magrittr:pipe]{\%>\%}} for details.
+#' Réexporté depuis magrittr pour compatibilité avec la version 0.4. Le pipe
+#' natif `|>` (R >= 4.1) le remplace avantageusement.
 #'
 #' @name %>%
 #' @rdname pipe
@@ -8,7 +9,7 @@
 #' @export
 #' @importFrom magrittr %>%
 #' @usage lhs \%>\% rhs
-#' @param lhs A value or the magrittr placeholder.
-#' @param rhs A function call using the magrittr semantics.
-#' @return The result of calling `rhs(lhs)`.
+#' @param lhs Valeur ou résultat d'un appel.
+#' @param rhs Appel de fonction utilisant `lhs`.
+#' @return Le résultat de `rhs(lhs)`.
 NULL

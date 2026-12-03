@@ -2,18 +2,32 @@
 % Please edit documentation in R/ff.R
 \name{ff.tup}
 \alias{ff.tup}
-\title{Renvoie la tup correspondante à l’identifiant idtup}
+\title{Détail d'une unité foncière (TUP)}
 \usage{
-ff.tup(idtup = NULL, ...)
+ff.tup(idtup)
 }
 \arguments{
-\item{idtup}{identifiant de la TUP}
-
-\item{...}{pour futurs developpements}
+\item{idtup}{Identifiant de la TUP.}
 }
 \value{
-Renvoie la tup correspondante à l’identifiant idtup
+Un tibble d'une ligne.
 }
 \description{
-Renvoie la tup correspondante à l’identifiant idtup
+Accès restreint : un jeton est nécessaire (voir \code{\link[=configure]{configure()}}).
 }
+\examples{
+\dontrun{
+ff.tup("59350_U_000001")
+}
+}
+\seealso{
+Other ff:
+\code{\link[=ff.local]{ff.local()}},
+\code{\link[=ff.locaux]{ff.locaux()}},
+\code{\link[=ff.parcelle]{ff.parcelle()}},
+\code{\link[=ff.parcelles]{ff.parcelles()}},
+\code{\link[=ff.proprio]{ff.proprio()}},
+\code{\link[=ff.proprios]{ff.proprios()}},
+\code{\link[=ff.tups]{ff.tups()}}
+}
+\concept{ff}

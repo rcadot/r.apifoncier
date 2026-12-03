@@ -2,19 +2,20 @@
 % Please edit documentation in R/utils-pipe.R
 \name{\%>\%}
 \alias{\%>\%}
-\title{Pipe operator}
+\title{Opérateur pipe}
 \usage{
 lhs \%>\% rhs
 }
 \arguments{
-\item{lhs}{A value or the magrittr placeholder.}
+\item{lhs}{Valeur ou résultat d'un appel.}
 
-\item{rhs}{A function call using the magrittr semantics.}
+\item{rhs}{Appel de fonction utilisant \code{lhs}.}
 }
 \value{
-The result of calling \code{rhs(lhs)}.
+Le résultat de \code{rhs(lhs)}.
 }
 \description{
-See \code{magrittr::\link[magrittr:pipe]{\%>\%}} for details.
+Réexporté depuis magrittr pour compatibilité avec la version 0.4. Le pipe
+natif \verb{|>} (R >= 4.1) le remplace avantageusement.
 }
 \keyword{internal}

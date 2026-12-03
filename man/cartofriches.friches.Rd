@@ -2,50 +2,97 @@
 % Please edit documentation in R/cartofriches.R
 \name{cartofriches.friches}
 \alias{cartofriches.friches}
-\title{Retourne les friches issues de Cartofriches pour le périmètre demandé sous forme d’un dataframe}
+\alias{cartofriches.geofriches}
+\title{Friches de Cartofriches}
 \usage{
 cartofriches.friches(
   coddep = NULL,
   code_insee = NULL,
   lon_lat = NULL,
   in_bbox = NULL,
-  ordering = NULL,
   fields = NULL,
-  surface_max = NULL,
+  ordering = NULL,
   surface_min = NULL,
+  surface_max = NULL,
   urba_zone_type = NULL,
-  ...
+  ...,
+  paginate = TRUE,
+  output = "tibble"
+)
+
+cartofriches.geofriches(
+  coddep = NULL,
+  code_insee = NULL,
+  lon_lat = NULL,
+  in_bbox = NULL,
+  fields = NULL,
+  surface_min = NULL,
+  surface_max = NULL,
+  urba_zone_type = NULL,
+  ...,
+  paginate = TRUE,
+  output = "tibble"
 )
 }
 \arguments{
-\item{coddep}{Codes INSEE des départements.}
+\item{coddep}{Code(s) INSEE départementaux (vecteur de chaînes).}
 
-\item{code_insee}{Codes INSEE communaux ou des arrondissements municipaux.}
+\item{code_insee}{Code(s) INSEE communaux ou d'arrondissements municipaux
+(vecteur de chaînes, sans limite de nombre). Les codes sont regroupés par
+lots de 10 d'un même département, comme l'exige l'API, et les lots sont
+interrogés en parallèle.}
 
-\item{lon_lat}{Coordonnée du point au sein de la ou des friches renvoyées c(longitude, latitude)}
+\item{lon_lat}{Point \code{c(longitude, latitude)} contenu dans les objets renvoyés.}
 
-\item{in_bbox}{Emprise rectangulaire sous la forme d’un vecteur c(longitude_min, latitude_min, longitude_min, latitude_max)}
+\item{in_bbox}{Emprise \code{c(lon_min, lat_min, lon_max, lat_max)} en degrés
+(WGS84). Une emprise plus grande que la limite de l'endpoint (0,02° pour
+les Fichiers fonciers, DVF+ et DV3F, 1° pour Cartofriches) est découpée
+en tuiles, dans la limite de \code{MAX_TILES} (voir \code{\link[=configure]{configure()}}).}
 
-\item{ordering}{Champs à utiliser pour ordonner le résultat. Default NULL}
+\item{fields}{\code{"all"} pour obtenir tous les champs, sinon une sélection.}
 
-\item{fields}{Retourne tous les champs associés si fields=all, sinon retourne uniquement une selection de champs.}
+\item{ordering}{Champ(s) de tri, préfixé(s) de \code{-} pour un ordre décroissant.}
 
-\item{surface_max}{Surface maximale de l'unité foncière}
+\item{surface_min, surface_max}{Surface minimale et maximale de l'unité
+foncière (m²).}
 
-\item{surface_min}{Surface minimale de l'unité foncière}
+\item{urba_zone_type}{Type de zone d'urbanisme (\code{"U"}, \code{"AU"}, \code{"A"}, \code{"N"}...).}
 
-\item{urba_zone_type}{Type de zone d'urbanisme}
+\item{...}{Paramètres d'API supplémentaires, nommés, transmis tels quels
+(filtres ajoutés à l'API après cette version du paquet).}
 
-\item{...}{pour futurs developpements}
+\item{paginate}{\code{FALSE} pour ne récupérer que la première page de chaque
+requête (aperçu rapide).}
+
+\item{output}{\code{"tibble"} (défaut : \code{tibble}, ou objet \code{sf} pour les
+fonctions \verb{geo*}) ou \code{"list"} (enregistrements bruts, FeatureCollection
+pour les fonctions \verb{geo*}).}
 }
 \value{
-Retourne les friches issues de Cartofriches pour le périmètre demandé sous forme d’un dataframe
+Un tibble des friches ; un objet \code{sf} (EPSG:4326) pour
+\code{cartofriches.geofriches()}.
 }
 \description{
-Retourne les friches issues de Cartofriches pour le périmètre demandé sous forme d’un dataframe
+\code{cartofriches.friches()} renvoie les friches recensées par
+\href{https://cartofriches.cerema.fr/}{Cartofriches} sur le périmètre demandé ;
+\code{cartofriches.geofriches()} y ajoute leur géométrie.
 }
+\section{Localisation}{
+
+Un paramètre de localisation au moins est requis. Si plusieurs sont
+fournis, seul le plus prioritaire est utilisé, dans l'ordre \code{lon_lat},
+\code{in_bbox}, \code{code_insee}, \code{code}, \code{coddep}, et un avertissement est émis.
+}
+
 \examples{
-cartofriches.friches(code_insee="59350")
-cartofriches.friches(coddep="59")
-cartofriches.friches(in_bbox=c(3, 50, 4, 51))
+\dontrun{
+cartofriches.friches(code_insee = "59350")
+cartofriches.friches(coddep = c("59", "62"), surface_min = 10000)
+cartofriches.geofriches(in_bbox = c(3, 50, 3.5, 50.5))
 }
+}
+\seealso{
+Other cartofriches:
+\code{\link[=cartofriches.friche]{cartofriches.friche()}}
+}
+\concept{cartofriches}

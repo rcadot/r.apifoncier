@@ -2,18 +2,32 @@
 % Please edit documentation in R/ff.R
 \name{ff.local}
 \alias{ff.local}
-\title{Renvoie le local correspondant à l’identifiant idlocal}
+\title{Détail d'un local des Fichiers fonciers}
 \usage{
-ff.local(idlocal = NULL, ...)
+ff.local(idlocal)
 }
 \arguments{
-\item{idlocal}{identifiant du local}
-
-\item{...}{pour futurs developpements}
+\item{idlocal}{Identifiant du local.}
 }
 \value{
-Renvoie le local correspondant à l’identifiant idlocal
+Un tibble d'une ligne.
 }
 \description{
-Renvoie le local correspondant à l’identifiant idlocal
+Accès restreint : un jeton est nécessaire (voir \code{\link[=configure]{configure()}}).
 }
+\examples{
+\dontrun{
+ff.local("590010000001")
+}
+}
+\seealso{
+Other ff:
+\code{\link[=ff.locaux]{ff.locaux()}},
+\code{\link[=ff.parcelle]{ff.parcelle()}},
+\code{\link[=ff.parcelles]{ff.parcelles()}},
+\code{\link[=ff.proprio]{ff.proprio()}},
+\code{\link[=ff.proprios]{ff.proprios()}},
+\code{\link[=ff.tup]{ff.tup()}},
+\code{\link[=ff.tups]{ff.tups()}}
+}
+\concept{ff}

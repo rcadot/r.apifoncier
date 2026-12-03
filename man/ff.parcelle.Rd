@@ -2,18 +2,32 @@
 % Please edit documentation in R/ff.R
 \name{ff.parcelle}
 \alias{ff.parcelle}
-\title{Renvoie la parcelle correspondant à l’identifiant idpar}
+\title{Détail d'une parcelle des Fichiers fonciers}
 \usage{
-ff.parcelle(idpar = NULL, ...)
+ff.parcelle(idpar)
 }
 \arguments{
-\item{idpar}{identifiant de la parcelle}
-
-\item{...}{pour futurs developpements}
+\item{idpar}{Identifiant de la parcelle (14 caractères).}
 }
 \value{
-Renvoie la parcelle correspondant à l’identifiant idpar
+Un tibble d'une ligne.
 }
 \description{
-Renvoie la parcelle correspondant à l’identifiant idpar
+Accès restreint : un jeton est nécessaire (voir \code{\link[=configure]{configure()}}).
 }
+\examples{
+\dontrun{
+ff.parcelle("59350000AB0001")
+}
+}
+\seealso{
+Other ff:
+\code{\link[=ff.local]{ff.local()}},
+\code{\link[=ff.locaux]{ff.locaux()}},
+\code{\link[=ff.parcelles]{ff.parcelles()}},
+\code{\link[=ff.proprio]{ff.proprio()}},
+\code{\link[=ff.proprios]{ff.proprios()}},
+\code{\link[=ff.tup]{ff.tup()}},
+\code{\link[=ff.tups]{ff.tups()}}
+}
+\concept{ff}

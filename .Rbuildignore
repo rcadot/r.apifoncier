@@ -7,3 +7,9 @@
 ^pkgdown$
 ^\.github$
 ^vignettes/articles$
+^_tmp$
+^memory\.md$
+^tools$
+^CONTRIBUTING\.md$
+^SECURITY\.md$
+^\.lintr$

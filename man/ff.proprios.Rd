@@ -2,51 +2,77 @@
 % Please edit documentation in R/ff.R
 \name{ff.proprios}
 \alias{ff.proprios}
-\title{Retourne les droits de propriétés des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe}
+\title{Droits de propriété des Fichiers fonciers}
 \usage{
 ff.proprios(
   code_insee = NULL,
-  lon_lat = NULL,
-  in_bbox = NULL,
-  ccodro = NULL,
   fields = NULL,
+  ordering = NULL,
+  catpro3 = NULL,
+  ccodro = NULL,
   gtoper = NULL,
   idprocpte = NULL,
   locprop = NULL,
-  ordering = NULL,
   typedroit = NULL,
-  catpro3 = NULL,
-  ...
+  ...,
+  paginate = TRUE,
+  output = "tibble"
 )
 }
 \arguments{
-\item{code_insee}{Code INSEE communal ou d'arrondissement municipal (possibilité de passer un vecteur de code insee sans limite maximum)}
+\item{code_insee}{Code(s) INSEE communaux ou d'arrondissements municipaux
+(vecteur de chaînes, sans limite de nombre). Les codes sont regroupés par
+lots de 10 d'un même département, comme l'exige l'API, et les lots sont
+interrogés en parallèle.}
 
-\item{lon_lat}{Coordonnée du point au sein de la ou des friches renvoyées c(longitude, latitude).}
+\item{fields}{\code{"all"} pour obtenir tous les champs, sinon une sélection.}
 
-\item{in_bbox}{Emprise rectangulaire (via Longitude min,Latitude min,Longitude max,Latitude max). L'emprise demandée ne doit pas excéder un carré de 0.02 deg. x 0.02 deg.}
+\item{ordering}{Champ(s) de tri, préfixé(s) de \code{-} pour un ordre décroissant.}
 
-\item{ccodro}{Code(s) du droit réel ou particulier (il est possible de spécifier plusieurs valeurs et de séparer par une virgule) - exemple : ccodro=A,B - cf ccodro}
+\item{catpro3}{Code(s) de catégorie de propriétaire ; les premiers niveaux
+suffisent (\code{c("P", "F2", "A2c")}).}
 
-\item{fields}{Retourne tous les champs associés si fields=all, sinon retourne uniquement une selection de champs.}
+\item{ccodro}{Code(s) du droit réel ou particulier (\code{c("A", "B")}).}
 
-\item{gtoper}{Indicateur de personne physique ou morale - cf gtoper}
+\item{gtoper}{Indicateur de personne physique ou morale.}
 
-\item{idprocpte}{Identifiant de compte communal - cf idprocpte}
+\item{idprocpte}{Identifiant de compte communal.}
 
-\item{locprop}{Localisation généralisée du propriétaire recevant la Taxe Foncière - cf locprop}
+\item{locprop}{Localisation généralisée du propriétaire.}
 
-\item{ordering}{Champs à utiliser pour ordonner le résultat. Default NULL}
+\item{typedroit}{Type de droit : propriétaire ou gestionnaire.}
 
-\item{typedroit}{Type de droit : propriétaire ou gestionnaire - cf typedroit}
+\item{...}{Paramètres d'API supplémentaires, nommés, transmis tels quels
+(filtres ajoutés à l'API après cette version du paquet).}
 
-\item{catpro3}{Chaîne(s) de caractères contenue dans le code de catégorie de propriétaire (il est possible de ne specifier que les premiers niveaux et de séparer par une virgule) - exemple : catpro3=P,F2,A2c - cf catpro3}
+\item{paginate}{\code{FALSE} pour ne récupérer que la première page de chaque
+requête (aperçu rapide).}
 
-\item{...}{pour futurs developpements}
+\item{output}{\code{"tibble"} (défaut : \code{tibble}, ou objet \code{sf} pour les
+fonctions \verb{geo*}) ou \code{"list"} (enregistrements bruts, FeatureCollection
+pour les fonctions \verb{geo*}).}
 }
 \value{
-Retourne les droits de propriétés des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe
+Un tibble des droits de propriété.
 }
 \description{
-Retourne les droits de propriétés des Fichiers fonciers pour le périmètre demandé sous forme d’un dataframe
+Renvoie les droits de propriété des communes demandées. Accès restreint.
+L'API n'accepte pour cet endpoint ni emprise ni point : \code{code_insee} est
+requis.
 }
+\examples{
+\dontrun{
+ff.proprios(code_insee = "59646", catpro3 = "F")
+}
+}
+\seealso{
+Other ff:
+\code{\link[=ff.local]{ff.local()}},
+\code{\link[=ff.locaux]{ff.locaux()}},
+\code{\link[=ff.parcelle]{ff.parcelle()}},
+\code{\link[=ff.parcelles]{ff.parcelles()}},
+\code{\link[=ff.proprio]{ff.proprio()}},
+\code{\link[=ff.tup]{ff.tup()}},
+\code{\link[=ff.tups]{ff.tups()}}
+}
+\concept{ff}
