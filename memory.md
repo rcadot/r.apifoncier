@@ -1,6 +1,6 @@
 # memory.md : points à retenir pour reprendre le travail
 
-Dernière mise à jour : 2026-12-03 (refonte 1.0.0, branche locale `refonte-httr2`, rien n'est commité).
+Dernière mise à jour : 2026-12-03 (refonte 1.0.0 commitée sur `refonte-httr2`, fusionnée dans master).
 
 ## Demande
 
