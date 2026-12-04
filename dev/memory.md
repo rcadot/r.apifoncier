@@ -75,7 +75,10 @@ code plus performant et plus propre, documentation reprise.
   que le libcurl d'Ubuntu normalise en `+`). Textes
   AAAA-MM-JJ convertis en Date comme en 0.4. Cartofriches sert `unite_fonciere_refcad` =
   "['...']" : texte conservé tel quel.
-- pkgdown publie aussi `memory.md` dans `docs/` (page memory.html) : à exclure si besoin.
+- Ce fichier est dans `dev/` : pkgdown publie tout `.md` de la racine, sans option
+  d'exclusion (retiré du site le 2026-12-04).
+- CI : en cas d'échec, la fin des journaux de R CMD check est recopiée en annotations,
+  lisibles sans connexion (API `check-runs/{job}/annotations`).
 - Dédoublonnage seulement pour les plans en tuiles (par `id` pour les sf).
 - Chaînes du code R en ASCII : lancer `python tools/echapper_non_ascii.py` après chaque
   édition de R/ (l'outil d'écriture de Claude convertit les échappements unicode en caractères).
@@ -98,7 +101,8 @@ code plus performant et plus propre, documentation reprise.
 ## Reste à faire
 
 1. Fait le 2026-12-03 : commits sur master et push (branche refonte-httr2 fusionnée).
-2. Tester FF et DV3F avec un jeton (`APIFONCIER_TOKEN`, tests réseau).
+2. Tester FF et DV3F avec un jeton (`APIFONCIER_TOKEN`, tests réseau) : aucun jeton
+   disponible au 2026-12-04.
 3. Signaler au Cerema : `echelle=france` vide ; liens `next` en http ; page_size plafonné sans
    message. Côté py.apifoncier : lots `code_insee` multi-départements refusés par l'API (403),
    endpoints `ind_prix` disparus (404).
