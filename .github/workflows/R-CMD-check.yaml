@@ -43,3 +43,15 @@ jobs:
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual", "--compact-vignettes=gs+qpdf")'
+
+      # Recopie la fin des journaux en annotations, lisibles sans connexion
+      # depuis l'onglet Actions et l'API publique.
+      - name: Journaux de la vérification en annotations
+        if: failure()
+        shell: bash
+        run: |
+          for f in check/*.Rcheck/00check.log check/*.Rcheck/00install.out check/*.Rcheck/tests/*.Rout.fail; do
+            [ -f "$f" ] || continue
+            msg=$(tail -n 80 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=$(basename "$f")::$msg"
+          done

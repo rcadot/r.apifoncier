@@ -69,9 +69,12 @@ code plus performant et plus propre, documentation reprise.
 - Imports : cli, httr2 (>= 1.2.0), jsonlite, magrittr, rlang, sf, tibble, vctrs. Retirés :
   dplyr, purrr, glue, httr.
 - Pages suivantes demandées par numéro (`page=k`) en parallèle ; lots `code_insee` par
-  département ; GeoJSON lu par GDAL avec deux corrections : FID entier remis en colonne `id`,
-  champs tableaux lus en texte JSON par GDAL redécodés en colonnes-listes, seulement si JSON
-  valide (Cartofriches sert `unite_fonciere_refcad` = "['...']", texte à conserver).
+  département ; GeoJSON : propriétés et `id` décodés par jsonlite, GDAL ne lit que les
+  géométries (depuis f766290 : la lecture des propriétés par GDAL dépendait de sa version,
+  la CI Ubuntu, GDAL 3.8, échouait alors que Windows, GDAL 3.12, passait). Textes
+  AAAA-MM-JJ convertis en Date comme en 0.4. Cartofriches sert `unite_fonciere_refcad` =
+  "['...']" : texte conservé tel quel.
+- pkgdown publie aussi `memory.md` dans `docs/` (page memory.html) : à exclure si besoin.
 - Dédoublonnage seulement pour les plans en tuiles (par `id` pour les sf).
 - Chaînes du code R en ASCII : lancer `python tools/echapper_non_ascii.py` après chaque
   édition de R/ (l'outil d'écriture de Claude convertit les échappements unicode en caractères).
