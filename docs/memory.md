@@ -1,7 +1,7 @@
 # memory.md : points à retenir pour reprendre le travail
 
-Dernière mise à jour : 2026-12-03 (refonte 1.0.0, branche locale
-`refonte-httr2`, rien n’est commité).
+Dernière mise à jour : 2026-12-03 (refonte 1.0.0 commitée sur
+`refonte-httr2`, fusionnée dans master).
 
 ## Demande
 
@@ -120,17 +120,20 @@ et plus propre, documentation reprise.
   directement : rcmdcheck exige Rtools, absent).
 - Site pkgdown construit dans `docs/` (pandoc de Quarto :
   `RSTUDIO_PANDOC=C:/Users/romain.cadot/AppData/Local/Programs/Quarto/bin/tools`).
-- Tout est indexé (`git add -A`) sur `refonte-httr2`, rien n’est
-  commité. Le dépôt publiait `docs/` sur master et le workflow pkgdown
-  publie sur `gh-pages` : choisir une source GitHub Pages.
+- GitHub Pages sert le dossier `docs/` de master (vérifié : même
+  `last_built` que le site en ligne ; `gh-pages` date de juin 2023,
+  inutilisé). `docs/` est donc commité et doit être reconstruit en local
+  ([`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html))
+  avant chaque push ; le workflow pkgdown ne fait que vérifier la
+  construction.
 - Mesures : DVF Lille (66 969 mutations) 51 s ; 16 pages 40 s en
   séquentiel, 6,7 s à 8 fils ; cache 2,3 s puis 0,4 s ; décodage 0,02 à
   0,1 s par page.
 
 ## Reste à faire
 
-1.  Relecture par Romain, puis commits (conventional commits en
-    français) et push.
+1.  Fait le 2026-12-03 : commits sur master et push (branche
+    refonte-httr2 fusionnée).
 2.  Tester FF et DV3F avec un jeton (`APIFONCIER_TOKEN`, tests réseau).
 3.  Signaler au Cerema : `echelle=france` vide ; liens
     [`next`](https://rdrr.io/r/base/Control.html) en http ; page_size

@@ -374,41 +374,52 @@ one_row <- function(x) {
   vctrs::new_data_frame(x, n = 1L)
 }
 
-#' Décode une FeatureCollection GeoJSON avec GDAL
+#' Décode une FeatureCollection GeoJSON
 #'
-#' Deux corrections sont appliquées à la lecture de GDAL :
-#'
-#' * GDAL conserve un identifiant d'entité textuel dans une colonne `id`,
-#'   mais fait d'un identifiant entier son FID interne : celui-ci est alors
-#'   restitué dans une colonne numérique `id`, placée en tête ;
-#' * selon le contenu de la page, GDAL lit un champ tableau soit comme une
-#'   liste, soit comme un texte JSON (`"[ \"a\", \"b\" ]"`) : ces textes sont
-#'   décodés en colonne-liste, pour que les pages s'assemblent sans perte.
+#' Les propriétés et l'identifiant des entités sont décodés par jsonlite,
+#' comme les pages des endpoints tabulaires : les colonnes ont ainsi les mêmes
+#' noms et les mêmes types quelle que soit la version de GDAL (les versions
+#' de GDAL diffèrent sur les champs tableaux, lus en liste ou en texte JSON,
+#' et sur l'identifiant entier, réservé au FID). GDAL ne lit que les
+#' géométries. Les textes au format `AAAA-MM-JJ` sont convertis en dates,
+#' comme le faisait la lecture par GDAL de la version 0.4.
 #'
 #' @param body Texte GeoJSON.
-#' @return Un objet `sf` en EPSG:4326.
+#' @return Un objet `sf` en EPSG:4326, colonne `id` en tête si les entités
+#'   en portent un.
 #' @noRd
 read_geojson <- function(body) {
   if (!grepl('"features"\\s*:\\s*\\[\\s*\\{', body)) return(empty_sf())
-  x <- sf::read_sf(body, quiet = TRUE, fid_column_name = ".fid")
-  if (!"id" %in% names(x) && grepl('"id"\\s*:\\s*-?[0-9]', substr(body, 1L, 5000L))) {
-    x$id <- as.numeric(x$.fid)
-    x <- x[, c("id", setdiff(names(x), "id"))]
+  feats <- jsonlite::fromJSON(body, simplifyVector = TRUE, flatten = TRUE)[["features"]]
+  is_prop <- startsWith(names(feats), "properties.")
+  props <- feats[is_prop]
+  names(props) <- substring(names(props), nchar("properties.") + 1L)
+  if ("id" %in% names(feats) && !"id" %in% names(props)) {
+    id <- feats[["id"]]
+    props <- c(list(id = if (is.numeric(id)) as.numeric(id) else id), props)
   }
-  x$.fid <- NULL
-  for (col in setdiff(names(x), attr(x, "sf_column"))) {
-    v <- x[[col]]
-    if (!is.character(v)) next
-    filled <- v[!is.na(v)]
-    # Seul un JSON valide est décodé : certains champs textes de l'API
-    # ressemblent à des listes sans en être (`"['59350000IK0025']"`).
-    if (length(filled) > 0L && all(startsWith(filled, "[") & endsWith(filled, "]")) &&
-        all(vapply(filled, jsonlite::validate, logical(1)))) {
-      x[[col]] <- lapply(v, function(s) if (is.na(s)) NULL else jsonlite::fromJSON(s))
-    }
+  props <- lapply(props, as_date_if_iso)
+  geometry <- sf::st_geometry(sf::read_sf(body, quiet = TRUE))
+  if (length(geometry) != nrow(feats)) {
+    abort_apifoncier("GDAL n'a pas lu autant de g\u00e9om\u00e9tries que d'entit\u00e9s.")
   }
+  df <- tibble::as_tibble(props, .rows = nrow(feats))
+  df$geometry <- geometry
+  x <- sf::st_sf(df, sf_column_name = "geometry")
   sf::st_crs(x) <- CRS
   x
+}
+
+#' Convertit en dates un texte au format AAAA-MM-JJ
+#' @param x Vecteur.
+#' @return `x` converti en `Date` si toutes ses valeurs renseignées sont des
+#'   dates ISO, `x` inchangé sinon.
+#' @noRd
+as_date_if_iso <- function(x) {
+  if (!is.character(x)) return(x)
+  filled <- x[!is.na(x)]
+  if (length(filled) == 0L || !all(grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", filled))) return(x)
+  as.Date(x)
 }
 
 #' Objet `sf` vide en EPSG:4326

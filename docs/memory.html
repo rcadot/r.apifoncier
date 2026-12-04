@@ -50,7 +50,7 @@
 
 <div id="memorymd--points-à-retenir-pour-reprendre-le-travail" class="section level1">
 
-<p>Dernière mise à jour : 2026-12-03 (refonte 1.0.0, branche locale <code>refonte-httr2</code>, rien n’est commité).</p>
+<p>Dernière mise à jour : 2026-12-03 (refonte 1.0.0 commitée sur <code>refonte-httr2</code>, fusionnée dans master).</p>
 <div class="section level2">
 <h2 id="demande">Demande<a class="anchor" aria-label="anchor" href="#demande"></a></h2>
 <p>Refondre le paquet R <code>apifoncier</code> (dépôt rcadot/r.apifoncier, version 0.4) sur le modèle de la refonte Python (rcadot/py.apifoncier, branche <code>claude/wonderful-tesla-879wks</code>, version 0.1.0) : code plus performant et plus propre, documentation reprise.</p>
@@ -110,12 +110,12 @@
 <li>
 <code>R CMD check --no-manual</code> : Status OK (lancer R CMD build/check directement : rcmdcheck exige Rtools, absent).</li>
 <li>Site pkgdown construit dans <code>docs/</code> (pandoc de Quarto : <code>RSTUDIO_PANDOC=C:/Users/romain.cadot/AppData/Local/Programs/Quarto/bin/tools</code>).</li>
-<li>Tout est indexé (<code>git add -A</code>) sur <code>refonte-httr2</code>, rien n’est commité. Le dépôt publiait <code>docs/</code> sur master et le workflow pkgdown publie sur <code>gh-pages</code> : choisir une source GitHub Pages.</li>
+<li>GitHub Pages sert le dossier <code>docs/</code> de master (vérifié : même <code>last_built</code> que le site en ligne ; <code>gh-pages</code> date de juin 2023, inutilisé). <code>docs/</code> est donc commité et doit être reconstruit en local (<code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>) avant chaque push ; le workflow pkgdown ne fait que vérifier la construction.</li>
 <li>Mesures : DVF Lille (66 969 mutations) 51 s ; 16 pages 40 s en séquentiel, 6,7 s à 8 fils ; cache 2,3 s puis 0,4 s ; décodage 0,02 à 0,1 s par page.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="reste-à-faire">Reste à faire<a class="anchor" aria-label="anchor" href="#reste-%C3%A0-faire"></a></h2>
-<ol style="list-style-type: decimal"><li>Relecture par Romain, puis commits (conventional commits en français) et push.</li>
+<ol style="list-style-type: decimal"><li>Fait le 2026-12-03 : commits sur master et push (branche refonte-httr2 fusionnée).</li>
 <li>Tester FF et DV3F avec un jeton (<code>APIFONCIER_TOKEN</code>, tests réseau).</li>
 <li>Signaler au Cerema : <code>echelle=france</code> vide ; liens <code><a href="https://rdrr.io/r/base/Control.html" class="external-link">next</a></code> en http ; page_size plafonné sans message. Côté py.apifoncier : lots <code>code_insee</code> multi-départements refusés par l’API (403), endpoints <code>ind_prix</code> disparus (404).</li>
 </ol></div>
