@@ -91,10 +91,12 @@ test_that("chaque fonction de détail interroge le bon chemin", {
   ff.proprio("59001+0000101")
   dv3f.mutation(5)
   cartofriches.friche("59350_10190")
+  # Selon la version de libcurl, httr2 normalise `%2B` en `+` dans le chemin ;
+  # les deux formes désignent le même chemin (RFC 3986) : on compare décodé.
   expect_identical(
-    vapply(api$requests, function(r) sub("^https://api.test", "", r$url), ""),
+    vapply(api$requests, function(r) utils::URLdecode(sub("^https://api.test", "", r$url)), ""),
     c("/ff/parcelles/59350000AB0001/", "/ff/tups/59350_U_1/", "/ff/locaux/590010000001/",
-      "/ff/proprios/59001%2B0000101/", "/dv3f/mutations/5/", "/cartofriches/friches/59350_10190/")
+      "/ff/proprios/59001+0000101/", "/dv3f/mutations/5/", "/cartofriches/friches/59350_10190/")
   )
   expect_warning(cartofriches.friche(id_site = "59350_1"), "site_id")
 })

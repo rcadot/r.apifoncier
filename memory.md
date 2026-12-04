@@ -70,8 +70,9 @@ code plus performant et plus propre, documentation reprise.
   dplyr, purrr, glue, httr.
 - Pages suivantes demandées par numéro (`page=k`) en parallèle ; lots `code_insee` par
   département ; GeoJSON : propriétés et `id` décodés par jsonlite, GDAL ne lit que les
-  géométries (depuis f766290 : la lecture des propriétés par GDAL dépendait de sa version,
-  la CI Ubuntu, GDAL 3.8, échouait alors que Windows, GDAL 3.12, passait). Textes
+  géométries (depuis f766290, pour ne plus dépendre de la version de GDAL ; ce n'était pas
+  la cause de l'échec de la CI Ubuntu, due à un test qui exigeait `%2B` dans un chemin,
+  que le libcurl d'Ubuntu normalise en `+`). Textes
   AAAA-MM-JJ convertis en Date comme en 0.4. Cartofriches sert `unite_fonciere_refcad` =
   "['...']" : texte conservé tel quel.
 - pkgdown publie aussi `memory.md` dans `docs/` (page memory.html) : à exclure si besoin.
